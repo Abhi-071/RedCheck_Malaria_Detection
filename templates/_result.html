@@ -1,0 +1,140 @@
+{% if result %}
+{% if result.diagnosed %}
+<div class="result-positive">
+  <div class="result-icon-wrap">⚠️</div>
+  <div>
+    <div class="result-title">{{ result.diagnosis }}</div>
+    <div class="result-conf">Confidence: {{ "%.2f"|format(result.confidence * 100) }}% · {{ result.now }}</div>
+    <div style="margin-top:8px;">
+      <span class="{{ 'sev-high' if result.severity == 'HIGH' else ('sev-medium' if result.severity in ('MEDIUM','LOW RISK') else 'sev-clear') }}">
+        {{ result.severity }}
+      </span>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="result-negative">
+  <div class="result-icon-wrap">✅</div>
+  <div>
+    <div class="result-title">{{ result.diagnosis }}</div>
+    <div class="result-conf">Confidence: {{ "%.2f"|format(result.confidence * 100) }}% · {{ result.now }}</div>
+    <div style="margin-top:8px;">
+      <span class="{{ 'sev-high' if result.severity == 'HIGH' else ('sev-medium' if result.severity in ('MEDIUM','LOW RISK') else 'sev-clear') }}">
+        {{ result.severity }}
+      </span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="info-grid">
+  <div class="info-card">
+    <div class="info-card-label">Patient</div>
+    <div class="info-card-value" style="font-size:1.1rem;">{{ result.patient_name }}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:2px;">{{ result.gender }} · {{ result.patient_age }} yrs · {{ result.patient_id or 'No ID' }}</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Risk Score</div>
+    <div class="info-card-value" style="color:{{ '#c0392b' if result.risk_level == 'HIGH' else ('#b8730a' if result.risk_level == 'MEDIUM' else '#1a7a4a') }};">
+      {{ result.risk_score }}<span style="font-size:1rem;opacity:0.4;"> / 16</span>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:2px;">{{ result.risk_level }} clinical risk</div>
+  </div>
+</div>
+
+<div class="prob-section">
+  <div class="prob-label">Probability Breakdown</div>
+  <div class="prob-row">
+    <div class="prob-row-header">
+      <span class="prob-name" style="color:#c0392b;">Parasitized</span>
+      <span class="prob-pct">{{ "%.1f"|format(result.p_prob * 100) }}%</span>
+    </div>
+    <div class="prob-track">
+      <div class="prob-fill-danger" style="width:{{ "%.1f"|format(result.p_prob * 100) }}%;"></div>
+    </div>
+  </div>
+  <div class="prob-row">
+    <div class="prob-row-header">
+      <span class="prob-name" style="color:#1a7a4a;">Uninfected</span>
+      <span class="prob-pct">{{ "%.1f"|format(result.u_prob * 100) }}%</span>
+    </div>
+    <div class="prob-track">
+      <div class="prob-fill-safe" style="width:{{ "%.1f"|format(result.u_prob * 100) }}%;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="referral-card {{ result.refer_cls }}">
+  <div class="referral-icon">{{ result.refer_icon }}</div>
+  <div>
+    <div class="referral-title">{{ result.refer_title }}</div>
+    <div class="referral-body">{{ result.refer_body }}</div>
+  </div>
+</div>
+
+{% if result.orig_b64 or result.gcam_b64 %}
+<div class="smear-grid">
+  {% if result.orig_b64 %}
+  <div class="smear-box">
+    <img src="data:image/png;base64,{{ result.orig_b64 }}" alt="Original Smear">
+    <div class="smear-caption">Original Blood Smear</div>
+  </div>
+  {% endif %}
+  {% if result.gcam_b64 %}
+  <div class="smear-box">
+    <img src="data:image/png;base64,{{ result.gcam_b64 }}" alt="Grad-CAM">
+    <div class="smear-caption">Grad-CAM Activation Map</div>
+  </div>
+  {% endif %}
+</div>
+<p style="font-size:11px;color:var(--muted);margin-bottom:1.5rem;">Red/yellow = high activation regions driving prediction.</p>
+{% endif %}
+
+<div class="treatment-card">
+  <div class="treatment-header">WHO Treatment Protocol — {{ result.severity }}</div>
+  {% for title, desc in who_protocols[result.severity] %}
+  <div class="treatment-step">
+    <div class="treatment-num">{{ loop.index }}</div>
+    <div>
+      <div class="treatment-title">{{ title }}</div>
+      <div class="treatment-desc">{{ desc }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="ddx-section">
+  <div class="ddx-label">Differential Diagnosis</div>
+  <div class="ddx-tags">
+    {% for name, color, note in diff_dx[result.diagnosis] %}
+    <span class="ddx-tag" style="color:{{ color }};border-color:{{ color }}44;background:{{ color }}11;">{{ name }}</span>
+    {% endfor %}
+  </div>
+  {% for name, color, note in diff_dx[result.diagnosis] %}
+  <div class="ddx-row">
+    <span class="ddx-name" style="color:{{ color }};">{{ name }}</span>
+    <span class="ddx-note">{{ note }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<button class="save-btn" onclick="saveRecord()">💾 Save to Patient Records</button>
+
+<script>
+window._lastResult = {
+  timestamp:      {{ result.now | tojson }},
+  patient_name:   {{ result.patient_name | tojson }},
+  patient_id:     {{ result.patient_id | tojson }},
+  age:            {{ result.patient_age | tojson }},
+  gender:         {{ result.gender | tojson }},
+  diagnosis:      {{ result.diagnosis | tojson }},
+  severity:       {{ result.severity | tojson }},
+  confidence:     {{ result.confidence }},
+  p_prob:         {{ result.p_prob }},
+  u_prob:         {{ result.u_prob }},
+  risk_score:     {{ result.risk_score }},
+  doctor_notes:   {{ result.doctor_notes | tojson }},
+  recommendation: {{ result.refer_title | tojson }},
+};
+</script>
+{% endif %}

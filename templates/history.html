@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient History — MalariaAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.hist-page { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-family: var(--fd); font-size: 2.2rem; font-weight: 400; }
+.page-header h1 strong { font-weight: 700; }
+.page-header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.section-heading {
+  font-family: var(--fm); font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--teal);
+  border-bottom: 1px solid var(--border); padding-bottom: .6rem;
+  margin: 2rem 0 1rem;
+}
+
+/* TIMELINE */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item {
+  display: flex; gap: 1rem; padding: .9rem 0;
+  border-bottom: 1px solid var(--border); align-items: flex-start;
+  transition: background .15s; cursor: default;
+}
+.tl-item:last-child { border-bottom: none; }
+.tl-item:hover { background: rgba(13,115,119,.03); border-radius: 8px; padding-left: 8px; }
+.tl-dot {
+  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
+  box-shadow: 0 0 6px currentColor;
+}
+.tl-dot-pos { background: var(--red); color: var(--red); }
+.tl-dot-neg { background: var(--green); color: var(--green); }
+.tl-body { flex: 1; }
+.tl-name { font-size: 13px; font-weight: 600; }
+.tl-id   { font-family: var(--fm); font-size: 10px; color: var(--muted); margin-left: 6px; }
+.tl-meta { font-family: var(--fm); font-size: 10px; color: var(--muted); margin-top: 2px; }
+.tl-dx   { font-size: 12px; margin-top: 3px; font-weight: 600; }
+.tl-notes{ font-size: 11px; color: var(--muted); margin-top: 2px; font-style: italic;
+           max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-conf { font-family: var(--fm); font-size: 12px; color: var(--teal); flex-shrink: 0; text-align: right; }
+
+/* EXPANDED VIEW */
+.expand-row { display: none; background: var(--surface); border-radius: 8px; padding: 1rem; margin: 0 0 1rem; }
+.expand-row.open { display: block; }
+.expand-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+.ex-field { }
+.ex-label { font-family: var(--fm); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.ex-val   { font-size: 13px; font-weight: 500; }
+.ex-ai    { margin-top: .8rem; padding: .8rem; background: rgba(10,15,26,.04); border-radius: 6px;
+            font-size: 11px; color: var(--muted); border-left: 3px solid var(--teal); }
+
+/* EMPTY */
+.empty-hist { text-align: center; padding: 5rem 2rem; }
+.empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+.empty-h { font-family: var(--fd); font-size: 1.5rem; font-weight: 400; margin-bottom: .4rem; }
+.empty-p { font-size: 13px; color: var(--muted); }
+.empty-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 1.5rem;
+  padding: 12px 28px; background: var(--ink); color: white;
+  border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; transition: all .2s; }
+.empty-btn:hover { background: var(--teal); }
+
+/* FILTER BAR */
+.filter-bar { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.filter-search { flex: 1; min-width: 200px; padding: 9px 12px; background: var(--white); border: 1px solid var(--border2); border-radius: 8px; font-family: var(--fb); font-size: 13px; color: var(--ink); outline: none; }
+.filter-search:focus { border-color: var(--teal); }
+.filter-btn { padding: 8px 16px; border-radius: 7px; border: 1px solid var(--border2); background: var(--white); font-family: var(--fb); font-size: 12px; cursor: pointer; transition: all .2s; }
+.filter-btn:hover, .filter-btn.active { background: var(--teal); color: white; border-color: var(--teal); }
+
+.export-btn { padding: 9px 18px; background: var(--ink); color: white; border: none; border-radius: 7px; font-family: var(--fb); font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 6px; text-decoration: none; }
+.export-btn:hover { background: var(--teal); }
+</style>
+</head>
+<body>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner-ring"></div><div class="spinner-txt">Processing...</div></div>
+<div class="toast" id="toast"></div>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="/" class="back-btn">← Home</a>
+    <div class="divider"></div>
+    <span class="topbar-title">🗂 Patient History</span>
+  </div>
+  <div class="topbar-right">
+    <a href="/detect" class="pill pill-green" style="text-decoration:none;"><span class="pill-dot"></span>New Analysis</a>
+  </div>
+</div>
+
+<div class="hist-page">
+
+  <div class="page-header">
+    <h1>Patient <strong>Records</strong></h1>
+    <p>Complete history of all diagnoses, AI prescriptions, and clinical outcomes</p>
+  </div>
+
+  {% if records %}
+
+  <!-- ANALYTICS -->
+  <div class="analytics-row">
+    <div class="an-card">
+      <div class="an-label">Total Cases</div>
+      <div class="an-val">{{ stats.total }}</div>
+      <div class="an-sub">All time</div>
+    </div>
+    <div class="an-card">
+      <div class="an-label">Malaria +ve</div>
+      <div class="an-val" style="color:var(--red)">{{ pos_count }}</div>
+      <div class="an-sub">Parasitized</div>
+    </div>
+    <div class="an-card">
+      <div class="an-label">Cleared</div>
+      <div class="an-val" style="color:var(--green)">{{ neg_count }}</div>
+      <div class="an-sub">No malaria</div>
+    </div>
+    <div class="an-card">
+      <div class="an-label">Positivity Rate</div>
+      <div class="an-val">{{ stats.det_rate }}</div>
+      <div class="an-sub">Detection %</div>
+    </div>
+  </div>
+
+  <!-- VISUAL BAR CHART -->
+  <div class="chart-wrap">
+    <div class="chart-title">Case Distribution</div>
+    <div class="donut-row">
+      <div class="donut-bar-section">
+        {% for sev, cnt in severity_counts.items() %}
+        <div class="donut-bar-row">
+          <span class="donut-bar-label">{{ sev }}</span>
+          <div class="donut-bar-track">
+            <div class="donut-bar-fill" style="width:{{ (cnt / stats.total * 100)|round(1) }}%;background:{{ '#c0392b' if sev=='HIGH' else ('#b8730a' if sev in ('MEDIUM','LOW RISK') else ('#1a7a4a' if sev=='CLEAR' else '#0d7377')) }}"></div>
+          </div>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);min-width:30px;text-align:right">{{ cnt }}</span>
+        </div>
+        {% endfor %}
+        <div class="donut-bar-row" style="margin-top:.5rem;">
+          <span class="donut-bar-label" style="color:var(--red)">Malaria +ve</span>
+          <div class="donut-bar-track">
+            <div class="donut-bar-fill" style="width:{{ (pos_count / stats.total * 100)|round(1) }}%;background:#c0392b"></div>
+          </div>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);min-width:30px;text-align:right">{{ pos_count }}</span>
+        </div>
+        <div class="donut-bar-row">
+          <span class="donut-bar-label" style="color:var(--green)">Uninfected</span>
+          <div class="donut-bar-track">
+            <div class="donut-bar-fill" style="width:{{ (neg_count / stats.total * 100)|round(1) }}%;background:#1a7a4a"></div>
+          </div>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);min-width:30px;text-align:right">{{ neg_count }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <input type="text" class="filter-search" id="searchInput" placeholder="🔍  Search by name, ID, diagnosis..." oninput="applyFilters()">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('positive',this)">Malaria +ve</button>
+    <button class="filter-btn" onclick="setFilter('negative',this)">Uninfected</button>
+    <button class="filter-btn" onclick="setFilter('high',this)">HIGH severity</button>
+    <a href="/export_csv" class="export-btn">⬇ Export CSV</a>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="section-heading">Timeline — {{ records|length }} records</div>
+  <div class="timeline" id="timeline">
+    {% for r in records %}
+    {% set is_pos = r.Diagnosis == 'Malaria Detected' %}
+    {% set sev = r.get('Severity','—') %}
+    <div class="tl-item"
+         data-filter="{{ 'positive' if is_pos else 'negative' }} {{ sev|lower }}"
+         data-search="{{ r['Patient Name']|lower }} {{ r.get('Patient ID','')|lower }} {{ r.Diagnosis|lower }}"
+         onclick="toggleExpand('ex-{{ loop.index }}')" style="cursor:pointer">
+      <div class="tl-dot {{ 'tl-dot-pos' if is_pos else 'tl-dot-neg' }}"></div>
+      <div class="tl-body">
+        <div>
+          <span class="tl-name">{{ r['Patient Name'] }}</span>
+          <span class="tl-id">{{ r.get('Patient ID','—') }}</span>
+        </div>
+        <div class="tl-meta">{{ r.Timestamp }} &nbsp;·&nbsp; Age {{ r.Age }} &nbsp;·&nbsp; {{ r.get('Gender','—') }}</div>
+        <div class="tl-dx" style="color:{{ '#c0392b' if is_pos else '#1a7a4a' }}">
+          {{ r.Diagnosis }}
+          &nbsp;<span class="sev-badge {{ 'sev-high' if sev=='HIGH' else ('sev-medium' if sev in ('MEDIUM','LOW RISK') else 'sev-clear') }}">{{ sev }}</span>
+        </div>
+        {% if r.get('Doctor Notes') and r['Doctor Notes'] != 'N/A' and r['Doctor Notes'] %}
+        <div class="tl-notes">📝 {{ r['Doctor Notes'] }}</div>
+        {% endif %}
+      </div>
+      <div class="tl-conf">
+        <div style="font-size:1.1rem;font-weight:700;">{{ r['Confidence (%)'] }}%</div>
+        <div style="font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)">conf.</div>
+        <div style="margin-top:6px;font-size:10px;color:var(--muted)">▼ expand</div>
+      </div>
+    </div>
+
+    <!-- EXPANDED DETAIL -->
+    <div class="expand-row" id="ex-{{ loop.index }}">
+      <div class="expand-grid">
+        <div class="ex-field"><div class="ex-label">Parasitized %</div><div class="ex-val" style="color:var(--red)">{{ r.get('Parasitized (%)','—') }}%</div></div>
+        <div class="ex-field"><div class="ex-label">Uninfected %</div><div class="ex-val" style="color:var(--green)">{{ r.get('Uninfected (%)','—') }}%</div></div>
+        <div class="ex-field"><div class="ex-label">Risk Score</div><div class="ex-val">{{ r.get('Risk Score','—') }} / 16</div></div>
+        <div class="ex-field"><div class="ex-label">Recommendation</div><div class="ex-val" style="font-size:11px">{{ r.get('Recommendation','—') }}</div></div>
+      </div>
+      {% if r.get('AI Prescription') and r['AI Prescription'] %}
+      <div class="ex-ai">🤖 <strong>AI Summary:</strong> {{ r['AI Prescription'] }}</div>
+      {% endif %}
+      <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;">
+        <button class="del-btn" onclick="event.stopPropagation();deleteRecord('{{ r.Timestamp }}','{{ r.get('Patient ID','N/A') }}',this)">🗑 Delete</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <!-- EMPTY STATE -->
+  <div class="empty-hist">
+    <div class="empty-icon">🗂️</div>
+    <div class="empty-h">No patient records yet</div>
+    <div class="empty-p">Run your first AI blood smear analysis and save the result to begin tracking.</div>
+    <a href="/detect" class="empty-btn">🔬 Start First Analysis</a>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+let currentFilter = 'all';
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.tl-item').forEach(row => {
+    const filterData = row.dataset.filter || '';
+    const searchData = row.dataset.search || '';
+    const matchFilter = currentFilter === 'all' || filterData.includes(currentFilter);
+    const matchSearch = !q || searchData.includes(q);
+    row.style.display = (matchFilter && matchSearch) ? '' : 'none';
+    // Hide expand row too if parent is hidden
+    const idx = row.id ? row.id.replace('row-','') : '';
+  });
+}
+
+function toggleExpand(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('open');
+  // Update the arrow indicator
+  const item = el.previousElementSibling;
+  if (item) {
+    const arrow = item.querySelector('.tl-conf div:last-child');
+    if (arrow) arrow.textContent = el.classList.contains('open') ? '▲ collapse' : '▼ expand';
+  }
+}
+
+function deleteRecord(ts, pid, btn) {
+  if (!confirm('Delete this record permanently?')) return;
+  const fd = new FormData();
+  fd.append('timestamp', ts);
+  fd.append('patient_id', pid);
+  document.getElementById('spinner').classList.add('on');
+  fetch('/delete_record', { method: 'POST', body: fd })
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('spinner').classList.remove('on');
+      if (d.success) {
+        showToast('Record deleted', 'success');
+        setTimeout(() => location.reload(), 1000);
+      } else {
+        showToast('Delete failed: ' + (d.error || ''), 'error');
+      }
+    })
+    .catch(() => { document.getElementById('spinner').classList.remove('on'); showToast('Error', 'error'); });
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

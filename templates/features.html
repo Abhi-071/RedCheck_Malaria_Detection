@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Features & Roadmap — MalariaAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+body{background:#0a0f1a;color:#e8edf5}
+.fp{max-width:1000px;margin:0 auto;padding:2.5rem 2rem}
+.fh{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:300;margin-bottom:.4rem;line-height:1.1}
+.fh strong{font-weight:700;color:#0d7377}
+.fsub{font-size:14px;color:rgba(232,237,245,.5);max-width:500px;line-height:1.6;margin-bottom:3rem}
+
+/* STATUS LEGEND */
+.legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.leg{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* SECTIONS */
+.fsection{margin-bottom:3rem}
+.fsection-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#0d7377;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:.6rem;margin-bottom:1.2rem}
+
+/* FEATURE CARDS GRID */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.feat-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:1.3rem;position:relative;overflow:hidden;
+  transition:all .2s;
+}
+.feat-card:hover{background:rgba(255,255,255,.07);border-color:rgba(13,115,119,.4)}
+.feat-card.live{border-color:rgba(13,115,119,.4);background:rgba(13,115,119,.06)}
+.feat-card.soon{border-color:rgba(184,115,10,.3);background:rgba(184,115,10,.04)}
+.feat-card.planned{border-color:rgba(255,255,255,.08)}
+.feat-card.idea{border-color:rgba(255,255,255,.05);opacity:.75}
+
+.feat-status{
+  position:absolute;top:12px;right:12px;
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+  padding:2px 8px;border-radius:100px;
+}
+.status-live   {color:#1a7a4a;background:rgba(26,122,74,.15);border:1px solid rgba(26,122,74,.3)}
+.status-soon   {color:#b8730a;background:rgba(184,115,10,.15);border:1px solid rgba(184,115,10,.3)}
+.status-planned{color:#2471a3;background:rgba(36,113,163,.15);border:1px solid rgba(36,113,163,.3)}
+.status-idea   {color:rgba(232,237,245,.3);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+
+.feat-icon{font-size:1.8rem;margin-bottom:.8rem}
+.feat-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:#e8edf5;margin-bottom:.4rem}
+.feat-desc{font-size:12px;color:rgba(232,237,245,.55);line-height:1.55}
+.feat-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:.8rem}
+.feat-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.5px;padding:2px 7px;border-radius:3px;background:rgba(255,255,255,.06);color:rgba(232,237,245,.4);border:1px solid rgba(255,255,255,.06)}
+
+/* AI HIGHLIGHT */
+.ai-highlight{
+  background:linear-gradient(135deg,rgba(13,115,119,.15),rgba(13,115,119,.05));
+  border:1px solid rgba(13,115,119,.4);border-radius:14px;padding:1.8rem;
+  margin-bottom:2rem;display:flex;gap:1.5rem;align-items:flex-start;
+}
+.ai-hl-icon{font-size:2.5rem;flex-shrink:0}
+.ai-hl-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:#e8edf5;margin-bottom:.4rem}
+.ai-hl-desc{font-size:13px;color:rgba(232,237,245,.65);line-height:1.6}
+
+/* BACK BUTTON */
+.bk{display:inline-flex;align-items:center;gap:6px;color:rgba(232,237,245,.5);text-decoration:none;font-size:13px;margin-bottom:2rem;transition:color .2s}
+.bk:hover{color:#e8edf5}
+
+@media(max-width:600px){.feat-grid{grid-template-columns:1fr}.fh{font-size:2rem}}
+</style>
+</head>
+<body>
+
+<div class="topbar" style="background:rgba(10,15,26,.95);border-bottom-color:rgba(255,255,255,.07)">
+  <div class="topbar-left">
+    <a href="/" class="back-btn" style="color:rgba(232,237,245,.5)">← Home</a>
+    <div class="divider" style="background:rgba(255,255,255,.1)"></div>
+    <span class="topbar-title" style="color:#e8edf5">🗺 Features & Roadmap</span>
+  </div>
+  <div class="topbar-right">
+    <a href="/detect" class="pill pill-green" style="text-decoration:none;"><span class="pill-dot"></span>Run Analysis</a>
+  </div>
+</div>
+
+<div class="fp">
+
+  <h1 class="fh">What's <strong>built</strong> &<br>what's <strong>coming</strong></h1>
+  <p class="fsub">A transparent look at every feature — live today, shipping soon, and ideas on the horizon.</p>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#1a7a4a"></div> Live now</div>
+    <div class="leg"><div class="leg-dot" style="background:#b8730a"></div> Coming soon</div>
+    <div class="leg"><div class="leg-dot" style="background:#2471a3"></div> Planned</div>
+    <div class="leg"><div class="leg-dot" style="background:rgba(232,237,245,.2)"></div> Idea / proposed</div>
+  </div>
+
+  <!-- AI HIGHLIGHT -->
+  <div class="ai-highlight">
+    <div class="ai-hl-icon">🤖</div>
+    <div>
+      <div class="ai-hl-title">AI Clinical Advisor — Powered by Claude</div>
+      <div class="ai-hl-desc">
+        Every diagnosis now generates a complete AI prescription: drug names, dosages, routes, frequencies, investigations, monitoring parameters, warning signs, patient education, and prognosis — all tailored to the specific patient's age, gender, severity, and risk profile. Powered by Claude claude-sonnet-4-20250514 with WHO-aligned prompting. Falls back to evidence-based static protocols when offline.
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE FEATURES -->
+  <div class="fsection">
+    <div class="fsection-title">✅ Live Features</div>
+    <div class="feat-grid">
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">🧠</div>
+        <div class="feat-name">CNN Blood Smear Detection</div>
+        <div class="feat-desc">Deep learning model classifies peripheral blood smear images as Parasitized or Uninfected with ~95% accuracy using 64×64 PIL preprocessing.</div>
+        <div class="feat-tags"><span class="feat-tag">TensorFlow</span><span class="feat-tag">Keras</span><span class="feat-tag">PIL</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">🗺️</div>
+        <div class="feat-name">Grad-CAM Explainability</div>
+        <div class="feat-desc">Gradient-weighted Class Activation Mapping generates a heatmap overlay showing exactly which regions of the smear drove the prediction.</div>
+        <div class="feat-tags"><span class="feat-tag">XAI</span><span class="feat-tag">Grad-CAM</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">🤖</div>
+        <div class="feat-name">AI Clinical Advisor</div>
+        <div class="feat-desc">Claude-powered prescription engine generates personalised drug protocols, investigations, monitoring plans, and patient education for each case.</div>
+        <div class="feat-tags"><span class="feat-tag">Claude AI</span><span class="feat-tag">WHO</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">⚖️</div>
+        <div class="feat-name">Severity Triage</div>
+        <div class="feat-desc">HIGH / MEDIUM / CLEAR / LOW RISK classification based on model confidence and a 10-factor clinical risk checklist scoring up to 16 points.</div>
+        <div class="feat-tags"><span class="feat-tag">Risk Score</span><span class="feat-tag">Triage</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">🗂️</div>
+        <div class="feat-name">Patient History & Records</div>
+        <div class="feat-desc">Persistent CSV-backed patient records with timeline view, filterable table, expandable details, case deletion, and CSV export.</div>
+        <div class="feat-tags"><span class="feat-tag">CSV</span><span class="feat-tag">Export</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">📋</div>
+        <div class="feat-name">WHO Treatment Protocols</div>
+        <div class="feat-desc">Severity-graded treatment steps aligned with World Health Organization malaria management guidelines.</div>
+        <div class="feat-tags"><span class="feat-tag">WHO</span><span class="feat-tag">Clinical</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">🔬</div>
+        <div class="feat-name">Differential Diagnosis Panel</div>
+        <div class="feat-desc">Context-aware differential diagnosis listing conditions to rule out with clinical distinguishing features for each alternative.</div>
+        <div class="feat-tags"><span class="feat-tag">DDx</span><span class="feat-tag">Clinical</span></div>
+      </div>
+
+      <div class="feat-card live">
+        <span class="feat-status status-live">Live</span>
+        <div class="feat-icon">📊</div>
+        <div class="feat-name">Analytics Dashboard</div>
+        <div class="feat-desc">Case distribution charts, positivity rates, severity breakdown, and historical trends on the Patient History page.</div>
+        <div class="feat-tags"><span class="feat-tag">Charts</span><span class="feat-tag">Analytics</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COMING SOON -->
+  <div class="fsection">
+    <div class="fsection-title">🚧 Coming Soon</div>
+    <div class="feat-grid">
+
+      <div class="feat-card soon">
+        <span class="feat-status status-soon">Soon</span>
+        <div class="feat-icon">📄</div>
+        <div class="feat-name">PDF Clinical Report</div>
+        <div class="feat-desc">One-click downloadable PDF containing the full clinical report: patient info, Grad-CAM images, AI prescription, WHO protocol, and differential diagnosis.</div>
+        <div class="feat-tags"><span class="feat-tag">ReportLab</span><span class="feat-tag">PDF</span></div>
+      </div>
+
+      <div class="feat-card soon">
+        <span class="feat-status status-soon">Soon</span>
+        <div class="feat-icon">📷</div>
+        <div class="feat-name">Camera Capture</div>
+        <div class="feat-desc">Capture blood smear images directly from a connected microscope camera or mobile device camera without needing to save the image first.</div>
+        <div class="feat-tags"><span class="feat-tag">WebRTC</span><span class="feat-tag">Mobile</span></div>
+      </div>
+
+      <div class="feat-card soon">
+        <span class="feat-status status-soon">Soon</span>
+        <div class="feat-icon">💬</div>
+        <div class="feat-name">AI Chat with Patient Record</div>
+        <div class="feat-desc">Ask follow-up questions to the AI about a specific patient record — "What if the patient is pregnant?", "Adjust for renal impairment" etc.</div>
+        <div class="feat-tags"><span class="feat-tag">Claude AI</span><span class="feat-tag">RAG</span></div>
+      </div>
+
+      <div class="feat-card soon">
+        <span class="feat-status status-soon">Soon</span>
+        <div class="feat-icon">⚡</div>
+        <div class="feat-name">Batch Analysis</div>
+        <div class="feat-desc">Upload multiple blood smear images at once and receive individual diagnoses for each — ideal for high-volume clinical settings.</div>
+        <div class="feat-tags"><span class="feat-tag">Bulk</span><span class="feat-tag">Queue</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PLANNED -->
+  <div class="fsection">
+    <div class="fsection-title">📅 Planned</div>
+    <div class="feat-grid">
+
+      <div class="feat-card planned">
+        <span class="feat-status status-planned">Planned</span>
+        <div class="feat-icon">👥</div>
+        <div class="feat-name">Multi-User Authentication</div>
+        <div class="feat-desc">Separate logins for doctors, nurses, and lab technicians with role-based permissions and individual patient record ownership.</div>
+        <div class="feat-tags"><span class="feat-tag">Auth</span><span class="feat-tag">RBAC</span></div>
+      </div>
+
+      <div class="feat-card planned">
+        <span class="feat-status status-planned">Planned</span>
+        <div class="feat-icon">🗃️</div>
+        <div class="feat-name">Database Backend</div>
+        <div class="feat-desc">Migrate from CSV to SQLite or PostgreSQL for better performance, concurrent users, and advanced querying of patient records.</div>
+        <div class="feat-tags"><span class="feat-tag">SQLite</span><span class="feat-tag">PostgreSQL</span></div>
+      </div>
+
+      <div class="feat-card planned">
+        <span class="feat-status status-planned">Planned</span>
+        <div class="feat-icon">📈</div>
+        <div class="feat-name">Treatment Outcome Tracking</div>
+        <div class="feat-desc">Record follow-up outcomes — did the patient respond to treatment? Log parasite clearance rates and update the patient record over time.</div>
+        <div class="feat-tags"><span class="feat-tag">Follow-up</span><span class="feat-tag">Outcomes</span></div>
+      </div>
+
+      <div class="feat-card planned">
+        <span class="feat-status status-planned">Planned</span>
+        <div class="feat-icon">🌐</div>
+        <div class="feat-name">Offline Mode (PWA)</div>
+        <div class="feat-desc">Progressive Web App support — install the app locally and run CNN analysis offline. Sync records when connectivity is restored.</div>
+        <div class="feat-tags"><span class="feat-tag">PWA</span><span class="feat-tag">Service Worker</span></div>
+      </div>
+
+      <div class="feat-card planned">
+        <span class="feat-status status-planned">Planned</span>
+        <div class="feat-icon">🔔</div>
+        <div class="feat-name">Alert System</div>
+        <div class="feat-desc">Automated alerts for HIGH severity cases — SMS/email notifications to senior physicians when a critical malaria case is detected.</div>
+        <div class="feat-tags"><span class="feat-tag">SMS</span><span class="feat-tag">Email</span></div>
+      </div>
+
+      <div class="feat-card planned">
+        <span class="feat-status status-planned">Planned</span>
+        <div class="feat-icon">🌍</div>
+        <div class="feat-name">Epidemiology Heatmap</div>
+        <div class="feat-desc">Visualise case clustering geographically — tag each patient record with location data to identify outbreak hotspots in real time.</div>
+        <div class="feat-tags"><span class="feat-tag">GIS</span><span class="feat-tag">Leaflet.js</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- IDEAS -->
+  <div class="fsection">
+    <div class="fsection-title">💡 Ideas & Proposals</div>
+    <div class="feat-grid">
+
+      <div class="feat-card idea">
+        <span class="feat-status status-idea">Idea</span>
+        <div class="feat-icon">🧬</div>
+        <div class="feat-name">Species Classification</div>
+        <div class="feat-desc">Extend the model to classify Plasmodium species — P. falciparum, P. vivax, P. malariae, P. ovale — for more targeted treatment.</div>
+        <div class="feat-tags"><span class="feat-tag">Multi-class</span><span class="feat-tag">CNN</span></div>
+      </div>
+
+      <div class="feat-card idea">
+        <span class="feat-status status-idea">Idea</span>
+        <div class="feat-icon">🤝</div>
+        <div class="feat-name">Second Opinion AI</div>
+        <div class="feat-desc">When confidence is borderline, automatically consult a second AI model or escalate to a human reviewer through a telemedicine link.</div>
+        <div class="feat-tags"><span class="feat-tag">Ensemble</span><span class="feat-tag">Telemedicine</span></div>
+      </div>
+
+      <div class="feat-card idea">
+        <span class="feat-status status-idea">Idea</span>
+        <div class="feat-icon">📱</div>
+        <div class="feat-name">Mobile App</div>
+        <div class="feat-desc">Native iOS/Android app optimised for field clinicians — upload from phone gallery, receive instant AI diagnosis with offline fallback.</div>
+        <div class="feat-tags"><span class="feat-tag">React Native</span><span class="feat-tag">Mobile</span></div>
+      </div>
+
+      <div class="feat-card idea">
+        <span class="feat-status status-idea">Idea</span>
+        <div class="feat-icon">🎓</div>
+        <div class="feat-name">Medical Training Mode</div>
+        <div class="feat-desc">Show medical students anonymised cases, let them guess the diagnosis, then reveal the AI result and WHO protocol as a teaching tool.</div>
+        <div class="feat-tags"><span class="feat-tag">Education</span><span class="feat-tag">Training</span></div>
+      </div>
+
+      <div class="feat-card idea">
+        <span class="feat-status status-idea">Idea</span>
+        <div class="feat-icon">🔗</div>
+        <div class="feat-name">EHR Integration</div>
+        <div class="feat-desc">FHIR/HL7 API to push diagnosis results directly into hospital Electronic Health Record systems — Epic, OpenMRS, DHIS2.</div>
+        <div class="feat-tags"><span class="feat-tag">FHIR</span><span class="feat-tag">HL7</span><span class="feat-tag">API</span></div>
+      </div>
+
+      <div class="feat-card idea">
+        <span class="feat-status status-idea">Idea</span>
+        <div class="feat-icon">📡</div>
+        <div class="feat-name">Drug Resistance Flagging</div>
+        <div class="feat-desc">Cross-reference patient location with WHO antimalarial resistance maps — auto-flag regions with known artemisinin or chloroquine resistance.</div>
+        <div class="feat-tags"><span class="feat-tag">WHO Data</span><span class="feat-tag">Resistance</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:2rem;text-align:center;font-family:'DM Mono',monospace;font-size:10px;color:rgba(232,237,245,.2);letter-spacing:1px">
+    MALARIAAI v5.0 &nbsp;·&nbsp; FOR MEDICAL SUPPORT USE ONLY &nbsp;·&nbsp; PYTHON · TENSORFLOW · KERAS · CLAUDE AI
+  </div>
+</div>
+
+</body>
+</html>
